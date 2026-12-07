@@ -1,5 +1,9 @@
 import ContactForm from "../components/ContactForm";
 
+/** Public enquiry address (VITE_CONTACT_EMAIL). Shown only once set, i.e. once the mailbox receives mail. */
+const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL ?? "").trim();
+const SHOW_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CONTACT_EMAIL);
+
 export default function Contact() {
   return (
     <>
@@ -32,6 +36,11 @@ export default function Contact() {
                 <span>From planning to operation, with technology transfer and local capability.</span>
               </li>
             </ul>
+            {SHOW_EMAIL && (
+              <p className="contact-email" style={{ marginTop: 32 }}>
+                Prefer email? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+              </p>
+            )}
           </div>
           <ContactForm />
         </div>
