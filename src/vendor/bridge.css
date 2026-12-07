@@ -385,9 +385,18 @@ section.hero.mission_tabber_section {
   gap: 20px;
 }
 
-.footer-legal a {
+.footer-legal a,
+.footer-cookie-settings {
   color: #fff;
   font-weight: 400;
+}
+
+.footer-cookie-settings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .features-grid {

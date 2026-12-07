@@ -1,3 +1,4 @@
+import { trackEvent } from "../analytics";
 import { useEffect, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import FormLegalNotice from "./FormLegalNotice";
@@ -35,6 +36,8 @@ export default function SalesModal({ open, onClose }: Props) {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // The form has no delivery backend yet, so this is a submission attempt, not a delivered lead.
+    trackEvent("form_submit", { form: "sales_panel", delivered: false });
     setSent(true);
   }
 

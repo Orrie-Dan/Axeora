@@ -1,5 +1,9 @@
 import { Link } from "react-router-dom";
 import LegalDoc from "../components/LegalDoc";
+import { isValidMeasurementId } from "../analytics";
+
+/** The analytics wording applies only once a GA4 ID is configured (the consent banner exists then). */
+const ANALYTICS_ON = isValidMeasurementId(import.meta.env.VITE_GA_MEASUREMENT_ID);
 
 const toc = [
   ["who-we-are", "Who we are"],
@@ -19,7 +23,7 @@ const toc = [
 
 export default function Privacy() {
   return (
-    <LegalDoc title="Privacy Notice">
+    <LegalDoc title="Privacy Notice" updated={ANALYTICS_ON ? "7 December 2026" : undefined}>
       <nav className="legal-toc" aria-label="Privacy Notice contents">
         <p className="legal-toc-title">Contents</p>
         <ol>
@@ -85,9 +89,12 @@ export default function Privacy() {
       </p>
       <p>
         Your browser also sends technical data in the ordinary course of loading a website,
-        such as IP address, browser type, and pages requested. We do not run advertising or
-        analytics tags that profile you. Third-party services used to deliver the site may
-        still see technical data, as described in section 9.
+        such as IP address, browser type, and pages requested.{" "}
+        {ANALYTICS_ON
+          ? "We do not run advertising tags. Analytics run only if you accept them, as described in section 9."
+          : "We do not run advertising or analytics tags that profile you."}{" "}
+        Third-party services used to deliver the site may still see technical data, as
+        described in section 9.
       </p>
       <p>We do not knowingly collect personal data from children under 18.</p>
 
@@ -134,8 +141,14 @@ export default function Privacy() {
         </li>
         <li>
           with service providers who host this website or transmit email, acting on our
-          instructions.
+          instructions{ANALYTICS_ON ? "; and" : "."}
         </li>
+        {ANALYTICS_ON && (
+          <li>
+            with Google, which provides Google Analytics, only if you accept analytics cookies
+            (section 9).
+          </li>
+        )}
       </ul>
       <p>
         We may also disclose data if required by UAE law, a competent authority, or to
@@ -166,10 +179,29 @@ export default function Privacy() {
 
       <h2 id="cookies">9. Cookies and third-party technologies</h2>
       <p>
-        This website does not use advertising, analytics, or tracking cookies, and it does
-        not currently set first-party cookies for that purpose. Closing the announcement bar
-        or opening the sales panel stores state only in the current browser session.
+        {ANALYTICS_ON
+          ? "This website does not use advertising cookies."
+          : "This website does not use advertising, analytics, or tracking cookies, and it does not currently set first-party cookies for that purpose."}{" "}
+        Closing the announcement bar or opening the sales panel stores state only in the
+        current browser session.
       </p>
+      {ANALYTICS_ON && (
+        <p>
+          <strong>Analytics, only with your consent.</strong> When you first visit, a banner asks
+          whether you accept analytics cookies. Only if you click Accept do we use Google
+          Analytics 4 to measure how the website is used: pages viewed, how visitors arrived,
+          general location at city or country level, device and browser type, and actions such
+          as clicking email or phone links or submitting a form. Google Analytics sets
+          first-party cookies (<code>_ga</code> and <code>_ga_&lt;id&gt;</code>) that last up to
+          2 years. Google Signals and advertising features are turned off, and we do not use
+          this data to identify you or for advertising. If you click Decline, or your browser
+          sends a Global Privacy Control signal, Google Analytics is not loaded and no analytics
+          cookies are set. You can change your choice at any time with the &ldquo;Cookie
+          settings&rdquo; link in the footer; withdrawing consent stops further measurement and
+          removes the analytics cookies. We store your choice in your browser&rsquo;s local
+          storage.
+        </p>
+      )}
       <p>The site does load third-party resources:</p>
       <ul>
         <li>
@@ -183,8 +215,9 @@ export default function Privacy() {
       </ul>
       <p>
         Those requests are made by your browser to deliver the page. They are not used by
-        AxeOra to build a marketing profile. If we later add analytics or optional cookies,
-        this notice will be updated and, where required, a consent mechanism will be added.
+        AxeOra to build a marketing profile.
+        {!ANALYTICS_ON &&
+          " If we later add analytics or optional cookies, this notice will be updated and, where required, a consent mechanism will be added."}
       </p>
 
       <h2 id="security">10. Security</h2>

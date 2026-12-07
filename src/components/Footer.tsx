@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isValidMeasurementId, openConsentSettings } from "../analytics";
 import { navProducts } from "../data";
 
 export default function Footer() {
@@ -59,6 +60,11 @@ export default function Footer() {
         <div className="footer-legal">
           <Link to="/privacy">Privacy Notice</Link>
           <Link to="/terms">Terms of Use</Link>
+          {isValidMeasurementId(import.meta.env.VITE_GA_MEASUREMENT_ID) && (
+            <button type="button" className="footer-cookie-settings" onClick={() => openConsentSettings()}>
+              Cookie settings
+            </button>
+          )}
         </div>
       </div>
     </footer>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { trackEvent } from "../analytics";
 import FormLegalNotice from "./FormLegalNotice";
 
 export const interestOptions = [
@@ -34,6 +35,8 @@ export default function ContactForm({
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // The form has no delivery backend yet, so this is a submission attempt, not a delivered lead.
+    trackEvent("form_submit", { form: idPrefix ? `contact_${idPrefix.replace(/\W+$/, "")}` : "contact", delivered: false });
     setSent(true);
   }
 
