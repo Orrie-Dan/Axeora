@@ -1,0 +1,21 @@
+# AxeOra on LiteSpeed/Apache. The build writes one HTML file per route (about.html,
+# solutions/<slug>.html, 404.html); these rules serve them at clean URLs.
+Options -MultiViews
+DirectoryIndex index.html
+RewriteEngine On
+
+# One address for search engines: axeora.ai -> https://www.axeora.ai (http -> https is already handled by the host).
+RewriteCond %{HTTP_HOST} ^axeora\.ai$ [NC]
+RewriteRule ^ https://www.axeora.ai%{REQUEST_URI} [R=301,L]
+
+# Routes have no trailing slash: /about/ -> /about.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# Clean URLs: /about -> about.html, /solutions/cybersecurity -> solutions/cybersecurity.html.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+
+# Anything else is a real 404 (the page still renders the site's "Page not found" view).
+ErrorDocument 404 /404.html

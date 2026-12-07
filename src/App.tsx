@@ -1,3 +1,4 @@
+import usePageMeta from "./usePageMeta";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { navProducts } from "./data";
@@ -25,6 +26,7 @@ type LenisLike = {
 
 export default function App() {
   const location = useLocation();
+  usePageMeta(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
   const [announce, setAnnounce] = useState(true);
   const [sales, setSales] = useState(false);

@@ -1,6 +1,4 @@
-import { useEffect, type MouseEvent, type ReactNode } from "react";
-
-const DEFAULT_TITLE = "AxeOra UAE | Sovereign Digital Infrastructure";
+import type { MouseEvent, ReactNode } from "react";
 
 type Props = {
   title: string;
@@ -15,13 +13,7 @@ export default function LegalDoc({
   updated = "28 August 2026",
   children,
 }: Props) {
-  useEffect(() => {
-    document.title = `${title} | AxeOra UAE`;
-    return () => {
-      document.title = DEFAULT_TITLE;
-    };
-  }, [title]);
-
+  // The document title comes from src/pageMeta.ts (usePageMeta in App).
   function onClick(e: MouseEvent<HTMLElement>) {
     const anchor = (e.target as HTMLElement).closest("a");
     if (!anchor) return;
