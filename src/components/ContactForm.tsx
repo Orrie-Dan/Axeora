@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { trackEvent } from "../analytics";
+import { ENQUIRY_MESSAGES, sendEnquiry } from "../enquiry";
 import FormLegalNotice from "./FormLegalNotice";
 
 export const interestOptions = [
@@ -31,13 +32,24 @@ export default function ContactForm({
   submitLabel = "Talk to sales",
 }: Props) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const id = (name: string) => `${idPrefix}${name}`;
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // The form has no delivery backend yet, so this is a submission attempt, not a delivered lead.
-    trackEvent("form_submit", { form: idPrefix ? `contact_${idPrefix.replace(/\W+$/, "")}` : "contact", delivered: false });
-    setSent(true);
+    if (sending) return;
+    const form = idPrefix ? `contact_${idPrefix.replace(/\W+$/, "")}` : "contact";
+    setSending(true);
+    setError("");
+    const result = await sendEnquiry(e.currentTarget, form);
+    setSending(false);
+    if (result === "sent") {
+      trackEvent("generate_lead", { form });
+      setSent(true);
+    } else {
+      setError(ENQUIRY_MESSAGES[result]);
+    }
   }
 
   if (sent) {
@@ -79,9 +91,15 @@ export default function ContactForm({
         <label htmlFor={id("message")}>How can we help? *</label>
         <textarea id={id("message")} name="message" required />
       </div>
+      <input className="visually-hidden-field" type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <FormLegalNotice />
-      <button className="btn btn-accent" type="submit">
-        {submitLabel}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="btn btn-accent" type="submit" disabled={sending}>
+        {sending ? "Sending…" : submitLabel}
       </button>
     </form>
   );

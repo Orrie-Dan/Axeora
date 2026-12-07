@@ -521,3 +521,18 @@ body {
     padding: 0 20px;
   }
 }
+
+/* Enquiry forms: spam trap and delivery error. */
+.visually-hidden-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 15px;
+}

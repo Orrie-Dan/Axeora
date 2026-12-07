@@ -1,4 +1,5 @@
 import { trackEvent } from "../analytics";
+import { ENQUIRY_MESSAGES, sendEnquiry } from "../enquiry";
 import { useEffect, useState, type FormEvent } from "react";
 import gsap from "gsap";
 import FormLegalNotice from "./FormLegalNotice";
@@ -10,6 +11,8 @@ type Props = {
 
 export default function SalesModal({ open, onClose }: Props) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const panel = document.querySelector(".sales-panel");
@@ -34,11 +37,19 @@ export default function SalesModal({ open, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // The form has no delivery backend yet, so this is a submission attempt, not a delivered lead.
-    trackEvent("form_submit", { form: "sales_panel", delivered: false });
-    setSent(true);
+    if (sending) return;
+    setSending(true);
+    setError("");
+    const result = await sendEnquiry(e.currentTarget, "sales_panel");
+    setSending(false);
+    if (result === "sent") {
+      trackEvent("generate_lead", { form: "sales_panel" });
+      setSent(true);
+    } else {
+      setError(ENQUIRY_MESSAGES[result]);
+    }
   }
 
   return (
@@ -57,23 +68,29 @@ export default function SalesModal({ open, onClose }: Props) {
           <form className="form" onSubmit={onSubmit}>
             <div className="field">
               <label htmlFor="s-name">Full name *</label>
-              <input id="s-name" required />
+              <input id="s-name" name="name" autoComplete="name" required />
             </div>
             <div className="field">
               <label htmlFor="s-email">Work email *</label>
-              <input id="s-email" type="email" required />
+              <input id="s-email" name="email" type="email" autoComplete="email" required />
             </div>
             <div className="field">
               <label htmlFor="s-org">Organisation *</label>
-              <input id="s-org" required />
+              <input id="s-org" name="org" autoComplete="organization" required />
             </div>
             <div className="field">
               <label htmlFor="s-msg">How can we help? *</label>
-              <textarea id="s-msg" required />
+              <textarea id="s-msg" name="message" required />
             </div>
+            <input className="visually-hidden-field" type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             <FormLegalNotice />
-            <button className="btn btn-accent" type="submit">
-              Talk to sales
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="btn btn-accent" type="submit" disabled={sending}>
+              {sending ? "Sending…" : "Talk to sales"}
             </button>
           </form>
         )}
